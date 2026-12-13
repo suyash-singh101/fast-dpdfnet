@@ -16,6 +16,10 @@ import onnxruntime as ort
 
 from .dsp import HalfBand2xResampler, make_vorbis_window
 
+_RESAMPLE_HINT = (
+    "Resample first, for example: ffmpeg -i in.wav -ac 1 -ar 16000 -c:a pcm_s16le out.wav"
+)
+
 
 @dataclass
 class StreamState:
@@ -123,10 +127,14 @@ class FastDPDFNet:
             output_sample_rate: Desired output rate (defaults to `sample_rate`).
         """
         if sample_rate not in (8000, 16000):
-            raise ValueError(f"Unsupported sample_rate={sample_rate}; expected 8000 or 16000.")
+            raise ValueError(
+                f"Unsupported sample_rate={sample_rate}; expected 8000 or 16000. {_RESAMPLE_HINT}"
+            )
         out_sr = sample_rate if output_sample_rate is None else output_sample_rate
         if out_sr not in (8000, 16000):
-            raise ValueError(f"Unsupported output_sample_rate={out_sr}; expected 8000 or 16000.")
+            raise ValueError(
+                f"Unsupported output_sample_rate={out_sr}; expected 8000 or 16000. {_RESAMPLE_HINT}"
+            )
 
         x = np.asarray(chunks, dtype=np.float32)
         if x.ndim == 1:
@@ -264,7 +272,9 @@ class FastDPDFNet:
         elif sample_rate == 16000:
             pcm16k = x
         else:
-            raise ValueError(f"Unsupported sample_rate={sample_rate}; expected 8000 or 16000.")
+            raise ValueError(
+                f"Unsupported sample_rate={sample_rate}; expected 8000 or 16000. {_RESAMPLE_HINT}"
+            )
 
         orig_16k_len = len(pcm16k)
         step_T = self.fixed_t if self.fixed_t is not None else max(1, (orig_16k_len + 640) // 160)

@@ -132,6 +132,13 @@ fast-dpdfnet benchmark
 
 *(Note: `fast-dpdfnet optimize --mode t1 --model dpdfnet4` also produces drop-in optimized `.onnx` files for `dpdfnet2`, `dpdfnet4`, `dpdfnet8`, and `dpdfnet2_8khz`.)*
 
+The built-in reader only accepts 16-bit PCM WAV at 8 kHz or 16 kHz. For other sources (Opus voice notes, 48 kHz recordings, mp3, etc.), convert first with `ffmpeg`:
+
+```bash
+ffmpeg -i voice.opus -ac 1 -ar 16000 -c:a pcm_s16le converted.wav
+fast-dpdfnet enhance converted.wav clean.wav
+```
+
 ### 2. Python API: Single Stream & Batched Streams
 
 Each stream keeps its own isolated `StreamState` (~`150 KB`), so streams can start or stop independently at any moment while sharing batched CPU passes:
