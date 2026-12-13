@@ -10,8 +10,8 @@ from pathlib import Path
 HF_BASE_URL = "https://huggingface.co/Ceva-IP/DPDFNet/resolve/main/onnx"
 
 MODEL_REGISTRY: dict[str, str] = {
-    "baseline": "dpdfnet_baseline.onnx",
-    "dpdfnet_baseline": "dpdfnet_baseline.onnx",
+    "baseline": "baseline.onnx",
+    "dpdfnet_baseline": "baseline.onnx",
     "dpdfnet2": "dpdfnet2.onnx",
     "dpdfnet4": "dpdfnet4.onnx",
     "dpdfnet8": "dpdfnet8.onnx",
