@@ -17,16 +17,29 @@ from .hub import resolve_upstream_onnx
 from .streamer import FastDPDFNet
 
 
+_FFMPEG_HINT = (
+    "fast-dpdfnet's built-in reader only accepts 16-bit PCM WAV at 8 kHz or 16 kHz. "
+    "Convert compressed or other-rate audio first, for example:\n"
+    "  ffmpeg -i {path} -ac 1 -ar 16000 -c:a pcm_s16le converted.wav"
+)
+
+
 def _read_wav(path: str | Path) -> tuple[np.ndarray, int]:
-    with wave.open(str(path), "rb") as w:
-        sr = w.getframerate()
-        ch = w.getnchannels()
-        sw = w.getsampwidth()
-        if sw != 2:
-            raise ValueError(f"Only 16-bit PCM WAV is supported by built-in reader (got {sw * 8}-bit).")
-        raw = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
-        if ch > 1:
-            raw = raw.reshape(-1, ch).mean(axis=1)
+    try:
+        with wave.open(str(path), "rb") as w:
+            sr = w.getframerate()
+            ch = w.getnchannels()
+            sw = w.getsampwidth()
+            if sw != 2:
+                raise ValueError(
+                    f"Only 16-bit PCM WAV is supported by built-in reader (got {sw * 8}-bit). "
+                    + _FFMPEG_HINT.format(path=path)
+                )
+            raw = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+            if ch > 1:
+                raw = raw.reshape(-1, ch).mean(axis=1)
+    except wave.Error as exc:
+        raise ValueError(f"{path} is not a WAV file fast-dpdfnet can read ({exc}). " + _FFMPEG_HINT.format(path=path)) from exc
     return raw, sr
 
 
